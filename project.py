@@ -91,7 +91,7 @@ def write_csv(title, url, date, content):
     })
 
    
-
+HEADERS = {"User-Agent": "Mozilla/5.0"}
 def web_scrape():
     base_url = "https://www.abc.net.au"
     existing_titles = loading_existing_titles()
