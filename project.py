@@ -10,8 +10,8 @@ import os
 import time
 
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
-
-folderPath = "C:/Users/Khuba/project/News-Sentiment-Analysis/data/"
+import os
+folderPath = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data") + os.sep
 
 def main():
     web_scrape()
@@ -45,7 +45,7 @@ def graph(filepath=None):
     plt.ylabel("Average Compound Score")
     plt.grid(True)
     plt.tight_layout()
-    plt.show()
+    plt.savefig(folderPath + "sentiment_graph.png")
 
 def loading_exisiting_sentiment_titles(filename="Sentiment_Data.csv"):
     existing_data = set()
@@ -93,13 +93,12 @@ def write_csv(title, url, date, content):
    
 
 def web_scrape():
-    base_url = "https://www.abc.net.au/"
+    base_url = "https://www.abc.net.au"
     existing_titles = loading_existing_titles()
-    request = requests.get("https://www.abc.net.au/news")
+    request = requests.get("https://www.abc.net.au/news", headers=HEADERS, timeout=15)
     soup = BeautifulSoup(request.text, "html.parser")
-    target_class = "Link_link__kR0xA TopStoriesCard_link__D0AfC Link_link__5eL5m ScreenReaderOnly_srLinkHint__OysWz Link_showVisited__C1Fea Link_showFocus__ALyv2 Link_underlineNone__To6aJ"
-
-    articles = soup.find_all("a", class_=target_class)
+    
+    articles = soup.find_all("a", href=re.compile(r"/news/\d{4}-\d{2}-\d{2}/"))
 
     for article in articles:
         title   = article.get_text(strip=True)
@@ -113,8 +112,7 @@ def web_scrape():
                 content_url = base_url + href
                 request_new = requests.get(content_url)
                 soup_new = BeautifulSoup(request_new.text, "html.parser")
-                target_class_new = "paragraph_paragraph__iYReA"
-                content = soup_new.find_all("p", class_=target_class_new)
+                content = soup_new.select('p[class*="paragraph_paragraph"]')
                 content_paragraphs = [a.get_text(strip=True) for a in content]
                 full_content = " ".join(content_paragraphs)
                 write_csv(title, content_url, date, full_content)
@@ -142,7 +140,7 @@ def Sentiment_analysis():
             pos = vs["pos"]
             compound = vs["compound"]
             write_data(title, date, neg, neu, pos, compound)
-        print("✅ Sentiment data written.")
+        print("Sentiment data written.")
 
 
         
