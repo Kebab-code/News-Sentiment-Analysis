@@ -8,6 +8,7 @@ import csv
 import re
 import os
 import time
+from urllib.parse import urljoin
 
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
 import os
@@ -108,8 +109,8 @@ def web_scrape():
         if match:
             date = match.group()
         
-            if href and date and title not in existing_titles:
-                content_url = base_url + href
+            if href and date and title and title not in existing_titles:
+                content_url = urljoin(base_url, href)
                 request_new = requests.get(content_url)
                 soup_new = BeautifulSoup(request_new.text, "html.parser")
                 content = soup_new.select('p[class*="paragraph_paragraph"]')
@@ -117,6 +118,7 @@ def web_scrape():
                 full_content = " ".join(content_paragraphs)
                 write_csv(title, content_url, date, full_content)
                 print(f"Added article: {title}")
+                existing_titles.add(title)
 
         
 
